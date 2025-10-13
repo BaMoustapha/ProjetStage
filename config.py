@@ -39,9 +39,9 @@ CRITICAL_COLUMNS = {
     'order_items': ['order_id', 'product_id', 'price'],
     'orders': ['order_id', 'customer_id'],
     'products': ['product_id'],
-    'customers': ['customer_id'],
+    'customers': ['customer_id', 'customer_unique_id'],
     'sellers': ['seller_id'],
-    'order_reviews': ['review_id', 'order_id']
+    'order_reviews': ['review_id', 'order_id', 'review_score']
 }
 
 # ========== COLONNES FINALES ==========
@@ -54,5 +54,5 @@ ESSENTIAL_COLUMNS = [
     'price_fcfa', 'freight_value_fcfa', 'total_amount_fcfa',
     'product_category_name_english',
     'customer_city', 'customer_state',
-    'delivery_days', 'delivery_vs_estimate'
+    'delivery_days', 'delivery_vs_estimate', 'review_score'
 ]

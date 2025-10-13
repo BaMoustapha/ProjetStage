@@ -4,12 +4,13 @@ Module de création de la table d'analyse finale
 import pandas as pd
 from config import TAUX_BRL_FCFA, ESSENTIAL_COLUMNS
 
+
 def join_tables(dfs):
     """
-    Effectue les jointures entre tables
+    Effectue les jointures entre tables - Version améliorée
     """
     print("\n🔗 JOINTURES DES TABLES")
-    print("-"*40)
+    print("-" * 40)
 
     # Jointure products + translation
     products = dfs['products'].merge(
@@ -18,44 +19,52 @@ def join_tables(dfs):
         how='left'
     )
 
-    # Jointure principale
+    # Jointure principale avec les nouvelles colonnes
     df = (
         dfs['order_items']
         .merge(dfs['orders'], on='order_id', how='left')
         .merge(products[['product_id', 'product_category_name_english']],
                on='product_id', how='left')
-        .merge(dfs['customers'][['customer_id', 'customer_city', 'customer_state']],
+        .merge(dfs['customers'][['customer_id', 'customer_unique_id', 'customer_city', 'customer_state']],
+               # ← Ajouter customer_unique_id
                on='customer_id', how='left')
+        .merge(dfs['order_reviews'][['order_id', 'review_score']],  # ← Ajouter la jointure avec review_score
+               on='order_id', how='left')
     )
 
     print(f"  ✅ Table jointe : {len(df):,} lignes")
 
     return df
 
+
 def calculate_metrics(df):
     """
-    Calcule les métriques dérivées
+    Calcule les métriques dérivées - Version améliorée
     """
     print("\n📊 CALCUL DES MÉTRIQUES")
-    print("-"*40)
+    print("-" * 40)
 
-    # Conversions monétaires
+    # Conversions monétaires (existantes)
     df['price_fcfa'] = df['price'] * TAUX_BRL_FCFA
     df['freight_value_fcfa'] = df['freight_value'] * TAUX_BRL_FCFA
     df['total_amount_fcfa'] = df['price_fcfa'] + df['freight_value_fcfa']
 
-    # Métriques livraison
+    # Métriques livraison (existantes)
     df['delivery_days'] = (
-        pd.to_datetime(df['order_delivered_customer_date']) -
-        pd.to_datetime(df['order_purchase_timestamp'])
+            pd.to_datetime(df['order_delivered_customer_date']) -
+            pd.to_datetime(df['order_purchase_timestamp'])
     ).dt.days
 
     df['delivery_vs_estimate'] = (
-        pd.to_datetime(df['order_delivered_customer_date']) -
-        pd.to_datetime(df['order_estimated_delivery_date'])
+            pd.to_datetime(df['order_delivered_customer_date']) -
+            pd.to_datetime(df['order_estimated_delivery_date'])
     ).dt.days
 
-    print("  ✅ Métriques calculées")
+    # Nouvelles métriques basées sur review_score
+    df['is_high_rating'] = df['review_score'] >= 4  # ← Nouveau
+    df['is_low_rating'] = df['review_score'] <= 2  # ← Nouveau
+
+    print("  ✅ Métriques calculées (incluant les nouvelles métriques review)")
 
     return df
 
